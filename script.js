@@ -23,6 +23,22 @@ const questions = {
   ]
 };
 document.querySelector('.emoji-preview').textContent = questions.emoji[0].clue;
+const bestScoreKey = 'guesspop-best-scores-v1';
+function readBestScores() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(bestScoreKey) || '{}');
+    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
+  } catch { return {}; }
+}
+function renderBestScores() {
+  const scores = readBestScores();
+  document.querySelectorAll('[data-best-score]').forEach(element => {
+    const mode = element.dataset.bestScore;
+    const best = scores[mode];
+    element.textContent = Number.isInteger(best) && best >= 0 ? `個人最佳 ${best} / ${questions[mode].length} 題` : '';
+  });
+}
+renderBestScores();
 let currentMode, currentQuestion, questionIndex = 0, hintLevel = 0, solved = false, score = 0, roundQuestions = [], roundComplete = false;
 let returnFocus = null;
 const modal = document.querySelector('#game-modal'), clue = document.querySelector('#question-clue'), feedback = document.querySelector('#feedback');
@@ -73,13 +89,21 @@ document.querySelector('#next-btn').addEventListener('click', () => {
   if (roundComplete) { start(currentMode); return; }
   if (questionIndex === roundQuestions.length - 1) {
     roundComplete = true;
+    const bestScores = readBestScores();
+    const previousBest = bestScores[currentMode];
+    const isNewBest = !Number.isInteger(previousBest) || score > previousBest;
+    if (isNewBest) {
+      bestScores[currentMode] = score;
+      try { localStorage.setItem(bestScoreKey, JSON.stringify(bestScores)); } catch { /* Storage may be unavailable in private browsing. */ }
+      renderBestScores();
+    }
     document.querySelector('#modal-kicker').textContent = 'ROUND COMPLETE';
     document.querySelector('#game-title').textContent = '挑戰完成！';
     clue.textContent = `你答對 ${score} / ${roundQuestions.length} 題`;
     clue.classList.remove('text-clue');
     document.querySelector('#artist-hint').textContent = score === roundQuestions.length ? '太厲害了，全部答對！' : '再玩一輪，看看能不能刷新成績。';
     document.querySelector('#answer-form').hidden = true;
-    feedback.textContent = '想再挑戰一次嗎？'; feedback.className = 'feedback';
+    feedback.textContent = `${isNewBest ? '新個人最佳！' : `個人最佳 ${bestScores[currentMode]} 題。`} 想再挑戰一次嗎？`; feedback.className = 'feedback';
     document.querySelector('#hint-btn').hidden = true; document.querySelector('#answer-btn').hidden = true;
     const next = document.querySelector('#next-btn'); next.textContent = '重新挑戰 ↻'; next.hidden = false;
     return;

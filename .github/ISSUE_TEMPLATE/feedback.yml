@@ -1,0 +1,24 @@
+name: 遊戲使用回饋
+description: 分享遊玩時遇到的問題或你希望加入的改善
+title: "[回饋] "
+labels: [feedback]
+body:
+  - type: dropdown
+    id: feedback_type
+    attributes:
+      label: 回饋類型
+      options:
+        - 操作或畫面問題
+        - 題目或答案問題
+        - 新功能建議
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 請描述你的體驗
+      description: 可以附上操作步驟、使用的遊戲模式或預期結果。請勿填寫個人敏感資料。
+      placeholder: 我在……時遇到……
+    validations:
+      required: true

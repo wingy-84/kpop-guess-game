@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <div class="glow glow-a"></div><div class="glow glow-b"></div>
@@ -25,13 +25,13 @@
     </section>
     <section id="modes" class="mode-section"><div class="section-heading"><div><span class="eyebrow">PICK YOUR MODE</span><h2>今天想怎麼猜？</h2></div><span class="mode-count">01 <i>/</i> 03</span></div>
       <div class="mode-grid">
-        <button class="mode-card emoji-card" data-mode="emoji"><span class="card-top"><span class="mode-icon">✦</span><span class="difficulty">暖身一下</span></span><span class="emoji-preview" aria-hidden="true"></span><span class="card-title">Emoji 猜歌</span><span class="card-desc">幾個小小符號，藏著哪首大熱門？</span><span class="card-link">開始猜 <b>↗</b></span></button>
-        <button class="mode-card dance-card" data-mode="dance"><span class="card-top"><span class="mode-icon">↗</span><span class="difficulty">節奏感測試</span></span><span class="dance-preview"><span>✧</span><span>♪</span><span>✦</span></span><span class="card-title">舞蹈猜歌</span><span class="card-desc">看招牌動作描述，猜猜是哪首歌。</span><span class="card-link">開始猜 <b>↗</b></span></button>
-        <button class="mode-card mv-card" data-mode="mv"><span class="card-top"><span class="mode-icon">▻</span><span class="difficulty">MV 觀察力</span></span><span class="mv-preview"><span>SCENE 01</span><b>▶</b></span><span class="card-title">MV 猜歌</span><span class="card-desc">從 MV 場景與故事線索找到答案。</span><span class="card-link">開始猜 <b>↗</b></span></button>
+        <button class="mode-card emoji-card" data-mode="emoji"><span class="card-top"><span class="mode-icon">✦</span><span class="difficulty">暖身一下</span></span><span class="emoji-preview" aria-hidden="true"></span><span class="card-title">Emoji 猜歌</span><span class="card-desc">幾個小小符號，藏著哪首大熱門？</span><span class="best-score" data-best-score="emoji"></span><span class="card-link">開始猜 <b>↗</b></span></button>
+        <button class="mode-card dance-card" data-mode="dance"><span class="card-top"><span class="mode-icon">↗</span><span class="difficulty">節奏感測試</span></span><span class="dance-preview"><span>✧</span><span>♪</span><span>✦</span></span><span class="card-title">舞蹈猜歌</span><span class="card-desc">看招牌動作描述，猜猜是哪首歌。</span><span class="best-score" data-best-score="dance"></span><span class="card-link">開始猜 <b>↗</b></span></button>
+        <button class="mode-card mv-card" data-mode="mv"><span class="card-top"><span class="mode-icon">▻</span><span class="difficulty">MV 觀察力</span></span><span class="mv-preview"><span>SCENE 01</span><b>▶</b></span><span class="card-title">MV 猜歌</span><span class="card-desc">從 MV 場景與故事線索找到答案。</span><span class="best-score" data-best-score="mv"></span><span class="card-link">開始猜 <b>↗</b></span></button>
       </div>
     </section>
     <section class="bottom-note"><span>🎧</span><p>小提醒：題庫先從經典熱門曲開始，<strong>準備好展現你的 K-pop 知識了嗎？</strong></p><span class="note-spark">✦</span></section>
-    <footer><span>GUESSPOP © 2026</span><span>MADE FOR K-POP FANS <b>♥</b></span></footer>
+    <footer><span>GUESSPOP © 2026</span><a href="https://github.com/wingy-84/kpop-guess-game/issues/new?template=feedback.yml" target="_blank" rel="noopener noreferrer">提供遊戲回饋 ↗</a><span>MADE FOR K-POP FANS <b>♥</b></span></footer>
   </main>
   <div class="modal-backdrop" id="game-modal" hidden><section class="game-modal" role="dialog" aria-modal="true" aria-labelledby="game-title"><button class="close-btn" id="close-modal" aria-label="關閉">×</button><div class="modal-kicker" id="modal-kicker">ROUND 01 · EMOJI</div><h2 id="game-title">猜猜這是哪首歌？</h2><p class="round-status" id="round-status" aria-live="polite"></p><p class="question-difficulty" id="question-difficulty"></p><div class="question-clue" id="question-clue"></div><p class="artist-hint" id="artist-hint" aria-live="polite"></p><form id="answer-form"><label class="sr-only" for="answer-input">輸入歌名</label><input id="answer-input" autocomplete="off" placeholder="輸入歌名…"><button class="primary-btn" type="submit">送出答案 <span>→</span></button></form><div class="feedback" id="feedback" aria-live="polite"></div><div class="modal-controls"><button id="hint-btn">給我提示</button><button id="answer-btn">看答案</button><button id="next-btn" hidden>下一題 →</button></div></section></div>
   <script src="script.js"></script>

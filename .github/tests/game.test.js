@@ -8,9 +8,12 @@ const source = fs.readFileSync(path.join(__dirname, '..', '..', 'script.js'), 'u
 const html = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, '..', '..', 'style.css'), 'utf8');
 const plan = fs.readFileSync(path.join(__dirname, '..', '..', 'knowledge', 'plan.md'), 'utf8');
+const feedbackForm = fs.readFileSync(path.join(__dirname, '..', 'ISSUE_TEMPLATE', 'feedback.yml'), 'utf8');
 
 function createGame({ random = Math.random } = {}) {
   let document;
+  const stored = new Map();
+  const bestLabels = ['emoji', 'dance', 'mv'].map(mode => ({ dataset: { bestScore: mode }, textContent: '' }));
   const ids = [
     'game-modal', 'question-clue', 'feedback', 'round-status', 'question-difficulty',
     'game-title', 'modal-kicker', 'artist-hint', 'answer-input', 'answer-form',
@@ -63,16 +66,21 @@ function createGame({ random = Math.random } = {}) {
     querySelector(selector) {
       return elements[selector.slice(1)];
     },
-    querySelectorAll() {
+    querySelectorAll(selector) {
+      if (selector === '[data-best-score]') return bestLabels;
       return cards;
     },
     addEventListener(type, listener) {
       this.listeners[type] = listener;
     }
   };
-  const sandbox = { document, Math: nativeMath, console };
+  const localStorage = {
+    getItem(key) { return stored.has(key) ? stored.get(key) : null; },
+    setItem(key, value) { stored.set(key, String(value)); }
+  };
+  const sandbox = { document, Math: nativeMath, console, localStorage };
   vm.runInNewContext(`${source}\nglobalThis.inspectGame = () => ({ questions, currentQuestion, score, questionIndex, roundComplete, roundQuestions, currentMode });`, sandbox);
-  return { cards, document, elements, inspect: () => sandbox.inspectGame() };
+  return { cards, document, elements, bestLabels, stored, inspect: () => sandbox.inspectGame() };
 }
 
 function submit(game, answer) {
@@ -102,6 +110,32 @@ test('all modes score correct answers, keep reveals unscored, complete and repla
     assert.equal(game.inspect().questionIndex, 0);
     assert.equal(game.inspect().roundComplete, false);
   }
+});
+
+test('personal best is saved separately for each mode and does not decrease', () => {
+  const game = createGame({ random: () => 0 });
+  game.cards.find(card => card.dataset.mode === 'emoji').onClick();
+  const total = game.inspect().questions.emoji.length;
+  while (!game.inspect().roundComplete) {
+    submit(game, game.inspect().currentQuestion.answers[0]);
+    game.elements['next-btn'].click();
+  }
+  assert.match(game.bestLabels[0].textContent, new RegExp(`個人最佳 ${total} / ${total} 題`));
+  game.elements['next-btn'].click();
+  while (!game.inspect().roundComplete) {
+    game.elements['answer-btn'].click();
+    game.elements['next-btn'].click();
+  }
+  assert.match(game.elements.feedback.textContent, new RegExp(`個人最佳 ${total} 題`));
+  assert.match(game.bestLabels[0].textContent, new RegExp(`個人最佳 ${total} / ${total} 題`));
+  assert.equal(game.bestLabels[1].textContent, '');
+});
+
+test('home page links to a structured GitHub feedback form', () => {
+  assert.match(html, /issues\/new\?template=feedback\.yml/);
+  assert.match(html, /提供遊戲回饋/);
+  assert.match(feedbackForm, /id: feedback_type/);
+  assert.match(feedbackForm, /id: details/);
 });
 
 test('answer matching accepts normalized full aliases and rejects partial matches', () => {
@@ -149,8 +183,8 @@ test('rotated decorative artwork cannot add horizontal document overflow', () =>
   assert.match(css, /html\{[^}]*overflow-x:\s*clip/);
 });
 
-test('stylesheet URL has a version to invalidate stale browser caches', () => {
-  assert.match(html, /href="style\.css\?v=\d+"/);
+test('stylesheet URL has an incremented version to invalidate stale browser caches', () => {
+  assert.match(html, /href="style\.css\?v=3"/);
 });
 
 test('small footer text and mode counter separator meet 4.5:1 contrast', () => {

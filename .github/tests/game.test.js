@@ -184,11 +184,11 @@ test('rotated decorative artwork cannot add horizontal document overflow', () =>
 });
 
 test('stylesheet URL has an incremented version to invalidate stale browser caches', () => {
-  assert.match(html, /href="style\.css\?v=4"/);
+  assert.match(html, /href="style\.css\?v=5"/);
 });
 
 test('mobile footer wraps its feedback link and labels with spacing', () => {
-  assert.match(css, /@media\s*\(max-width:\s*480px\)\s*\{footer\{[^}]*flex-wrap:\s*wrap[^}]*gap:\s*8px\s+12px/);
+  assert.match(css, /@media\s*\(max-width:\s*480px\)\s*\{footer\{[^}]*flex-wrap:\s*wrap[^}]*gap:\s*8px\s+12px\}footer>\*\{white-space:\s*nowrap\}/);
 });
 
 test('small footer text and mode counter separator meet 4.5:1 contrast', () => {

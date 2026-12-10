@@ -10,3 +10,4 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #d0b5
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}.mode-card:hover{transform:none}}
 
 .best-score{display:block;min-height:14px;margin-top:8px;color:#c7b5ff;font-size:10px}.mode-card .best-score:empty{display:none}footer a{color:#d0b5ff;text-decoration:none}footer a:hover{text-decoration:underline}
+@media(max-width:480px){footer{flex-wrap:wrap;gap:8px 12px}footer span:last-child{margin-left:auto}}
